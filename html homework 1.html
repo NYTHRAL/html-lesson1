@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Каталог фильмов — жанры, фильмы, актёры</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --panel:#171a21;
+    --card:#1f2430;
+    --text:#e8ecf1;
+    --muted:#9aa6b2;
+    --accent:#8ab4ff;
+    --ring:rgba(138,180,255,.35);
+    --shadow: 0 10px 25px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(138,180,255,.12), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(255,138,187,.1), transparent 60%),
+      var(--bg);
+  }
+  .wrap{
+    max-width:1100px;
+    margin:48px auto;
+    padding:0 20px 60px;
+  }
+  header{
+    margin-bottom:26px;
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+  }
+  h1{
+    font-size:clamp(22px, 3.8vw, 36px);
+    margin:0;
+    letter-spacing:.3px;
+  }
+  .hint{
+    color:var(--muted);
+    font-size:.95rem;
+  }
+  /* Базa*/
+  ul, ol{margin:0; padding:0 0 0 1.25rem}
+  .genres{
+    list-style: disc outside;
+    display:grid;
+    gap:22px;
+  }
+  .genre > .genre-title{
+    display:inline-block;
+    margin:.5rem 0 .75rem;
+    padding:.35rem .7rem;
+    border-radius:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 10px rgba(0,0,0,.15) inset;
+  }
+  .films{
+    list-style: decimal inside;
+    display:grid;
+    gap:16px;
+    padding-left:0;  /* номера внутри */
+  }
+  .film{
+    list-style-position: inside;
+    counter-increment: film;
+    background: var(--card);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:16px;
+    padding:14px;
+    box-shadow: var(--shadow);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .film:hover{
+    border-color: rgba(138,180,255,.35);
+    box-shadow: 0 16px 40px rgba(24, 33, 64, .6);
+  }
+  .film-row{
+    display:grid;
+    grid-template-columns: 120px 1fr;
+    gap:16px;
+    align-items:start;
+  }
+  .poster{
+    position:relative;
+    border-radius:12px;
+    overflow:hidden;
+    isolation:isolate;
+    aspect-ratio: 2/3;
+    background:#0b0e13;
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow: 0 8px 20px rgba(0,0,0,.35);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .2s ease;
+    cursor: zoom-in;
+  }
+  .poster img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transform-origin:center;
+    transition: transform .25s ease;
+    filter: saturate(1.05) contrast(1.02);
+  }
+  /* Увеличение плаката при наведении курсора на сам плакат */
+  .poster:hover{
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 22px 50px rgba(0,0,0,.55), 0 0 0 6px var(--ring);
+    border-color: rgba(138,180,255,.55);
+  }
+  .poster:hover img{
+    transform: scale(1.08);
+  }
+  .film h3{
+    margin:.2rem 0 .35rem;
+    font-size:1.05rem;
+  }
+  .meta{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    color:var(--muted);
+    font-size:.9rem;
+  }
+  .tag{
+    padding:.15rem .5rem;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.08);
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  }
+  /* Актёры как нумерованный список внутри фильма */
+  .actors{
+    margin-top:.5rem;
+    padding-left:1.35rem;
+  }
+  .actors li{
+    margin:.15rem 0;
+  }
+  /* Адаптив */
+  @media (max-width:720px){
+    .film-row{
+      grid-template-columns: 100px 1fr;
+    }
+  }
+  @media (max-width:520px){
+    .film-row{
+      grid-template-columns: 1fr;
+    }
+    .poster{max-width:220px}
+    .film{padding:12px}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Каталог фильмов</h1>
+      <div class="hint">Жанры → фильмы → актёры. Наведи на плакат, чтобы увеличить.</div>
+    </header>
+    <!-- ЖАНРЫ — МАРКИРОВАННЫЙ СПИСОК -->
+    <ul class="genres">
+      <li class="genre">
+        <span class="genre-title">Фантастика</span>
+        <!-- ФИЛЬМЫ — НУМЕРОВАННЫЙ СПИСОК -->
+        <ol class="films">
+          <li class="film">
+            <div class="film-row">
+              <a class="poster" href="#" title="Интерстеллар">
+                <img src="https://picsum.photos/400/600?random=11" alt="Постер: Интерстеллар">
+              </a>
+              <div>
+                <h3>Интерстеллар (2014)</h3>
+                <div class="meta">
+                  <span class="tag">Нолан</span>
+                  <span class="tag">2 ч 49 мин</span>
+                  <span class="tag">IMAX</span>
+                </div>
+                <!-- АКТЁРЫ — НУМЕРОВАННЫЙ СПИСОК -->
+                <ol class="actors">
+                  <li>Мэттью Макконахи</li>
+                  <li>Энн Хэтэуэй</li>
+                  <li>Джессика Честейн</li>
+                  <li>Майкл Кейн</li>
+                </ol>
+              </div>
+            </div>
+          </li>
+          <li class="film">
+            <div class="film-row">
+              <a class="poster" href="#" title="Матрица">
+                <img src="https://picsum.photos/400/600?random=12" alt="Постер: Матрица">
+              </a>
+              <div>
+                <h3>Матрица (1999)</h3>
+                <div class="meta">
+                  <span class="tag">Вачовски</span>
+                  <span class="tag">2 ч 16 мин</span>
+                </div>
+                <ol class="actors">
+                  <li>Киану Ривз</li>
+                  <li>Кэрри-Энн Мосс</li>
+                  <li>Лоренс Фишборн</li>
+                  <li>Хьюго Уивинг</li>
+                </ol>
+              </div>
+            </div>
+          </li>
+          <li class="film">
+            <div class="film-row">
+              <a class="poster" href="#" title="Дюна">
+                <img src="https://picsum.photos/400/600?random=13" alt="Постер: Дюна">
+              </a>
+              <div>
+                <h3>Дюна (2021)</h3>
+                <div class="meta">
+                  <span class="tag">Вильнёв</span>
+                  <span class="tag">2 ч 35 мин</span>
+                </div>
+                <ol class="actors">
+                  <li>Тимоти Шаламе</li>
+                  <li>Зендея</li>
+                  <li>Ребекка Фергюсон</li>
+                  <li>Оскар Айзек</li>
+                </ol>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </li>
+      <li class="genre">
+        <span class="genre-title">Драма</span>
+        <ol class="films">
+          <li class="film">
+            <div class="film-row">
+              <a class="poster" href="#" title="Зелёная миля">
+                <img src="https://picsum.photos/400/600?random=21" alt="Постер: Зелёная миля">
+              </a>
+              <div>
+                <h3>Зелёная миля (1999)</h3>
+                <div class="meta">
+                  <span class="tag">Дарабонт</span>
+                  <span class="tag">3 ч 9 мин</span>
+                </div>
+                <ol class="actors">
+                  <li>Том Хэнкс</li>
+                  <li>Майкл Кларк Дункан</li>
+                  <li>Дэвид Морс</li>
+                  <li>Сэм Рокуэлл</li>
+                </ol>
+              </div>
+            </div>
+          </li>
+          <li class="film">
+            <div class="film-row">
+              <a class="poster" href="#" title="Одержимость">
+                <img src="https://picsum.photos/400/600?random=22" alt="Постер: Одержимость">
+              </a>
+              <div>
+                <h3>Одержимость (2014)</h3>
+                <div class="meta">
+                  <span class="tag">Шазелл</span>
+                  <span class="tag">1 ч 47 мин</span>
+                </div>
+                <ol class="actors">
+                  <li>Майлз Теллер</li>
+                  <li>Дж. К. Симмонс</li>
+                  <li>Мелисса Бенойст</li>
+                </ol>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </li>
+      <li class="genre">
+        <span class="genre-title">Комедия</span>
+        <ol class="films">
+          <li class="film">
+            <div class="film-row">
+              <a class="poster" href="#" title="1+1">
+                <img src="https://picsum.photos/400/600?random=31" alt="Постер: 1+1">
+              </a>
+              <div>
+                <h3>1+1 (2011)</h3>
+                <div class="meta">
+                  <span class="tag">Накаш/Толедано</span>
+                  <span class="tag">1 ч 52 мин</span>
+                </div>
+                <ol class="actors">
+                  <li>Франсуа Клюзе</li>
+                  <li>Омар Си</li>
+                  <li>Анн Ле Ни</li>
+                </ol>
+              </div>
+            </div>
+          </li>
+          <li class="film">
+            <div class="film-row">
+              <a class="poster" href="#" title="Суперперцы">
+                <img src="https://picsum.photos/400/600?random=32" alt="Постер: Суперперцы">
+              </a>
+              <div>
+                <h3>Суперперцы (2007)</h3>
+               <div class="meta">
+                 <span class="tag">Голдберг/Роген</span>
+                 <span class="tag">1 ч 53 мин</span>
+               </div>
+                <ol class="actors">
+                  <li>Джона Хилл</li>
+                  <li>Майкл Сера</li>
+                  <li>Кристофер Минц-Пласс</li>
+                </ol>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </li>
+    </ul>
+  </div>
+</body>
+</html>
